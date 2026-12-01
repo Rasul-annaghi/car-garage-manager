@@ -14,8 +14,8 @@ Luxury, editorial-grade car collection manager for automotive enthusiasts. Track
    ```
 
 2. **Configure Firebase**
-   - In AI Studio, `firebase-applet-config.json` is automatically provisioned.
-   - For local or external hosting, copy `.env.example` to `.env` and populate `VITE_FIREBASE_*` variables from your Firebase Web App settings.
+   - The app is preconfigured for the `car-garage-860ec` Firebase project using the `(default)` Firestore database in `src/lib/firebase.ts`.
+   - To override with another Firebase project, copy `.env.example` to `.env` and populate the `VITE_FIREBASE_*` variables from your Firebase Web App settings.
    - In the [Firebase Console](https://console.firebase.google.com/) under **Authentication → Sign-in method**:
      - Verify **Google** is enabled.
      - Enable **Email/Password** if you want email/password login and signup enabled in your project.

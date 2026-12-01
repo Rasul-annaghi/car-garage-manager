@@ -33,6 +33,7 @@ interface MockExisting {
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 const VALID_IMAGE_REGEX = /^https?:\/\/.+$/;
+const VALID_DATA_IMAGE_REGEX = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const ALLOWED_KEYS = new Set([
   'make',
   'model',
@@ -83,8 +84,9 @@ function isValidCarData(data: Record<string, unknown>): boolean {
   if (
     'imageUrl' in data &&
     (typeof data.imageUrl !== 'string' ||
-      data.imageUrl.length > 2048 ||
-      (data.imageUrl !== '' && !VALID_IMAGE_REGEX.test(data.imageUrl)))
+      (data.imageUrl !== '' &&
+        !(data.imageUrl.length <= 2048 && VALID_IMAGE_REGEX.test(data.imageUrl)) &&
+        !(data.imageUrl.length <= 400_000 && VALID_DATA_IMAGE_REGEX.test(data.imageUrl))))
   ) {
     return false;
   }
@@ -139,6 +141,8 @@ test('firestore.rules contains required Eight Pillars guards and matches bluepri
   assert.match(rules, /incoming\(\)\.createdAt == existing\(\)\.createdAt/);
   assert.match(rules, /incoming\(\)\.updatedAt == request\.time/);
   assert.match(rules, /affectedKeys\(\)\.hasOnly\(/);
+  assert.match(rules, /data\.imageUrl\.size\(\) <= 400000/);
+  assert.match(rules, /\^data:image\/\(jpeg\|png\|webp\);base64,\[A-Za-z0-9\+\/=\]\+\$/);
 
   // Blueprint synchronization check
   const props = blueprint.entities.Car.properties;
@@ -289,6 +293,91 @@ test('Dirty Dozen adversarial payloads all result in PERMISSION_DENIED', () => {
       auth: { uid: 'userA' },
       time: now,
       resourceData: validCar,
+    }),
+    'PERMISSION_DENIED',
+  );
+});
+
+test('firestore.rules permits base64 raster data URIs up to 400,000 chars and denies oversized or unsafe data URIs', () => {
+  const now = 1700000000;
+  const baseCar = {
+    make: 'Porsche',
+    model: '911 GT3',
+    year: 2024,
+    status: 'owned',
+    color: 'Gentian Blue',
+    mileage: 3200,
+    imageUrl: '',
+    notes: 'Track spec',
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const webpPrefix = 'data:image/webp;base64,';
+  const jpegPrefix = 'data:image/jpeg;base64,';
+  const pngPrefix = 'data:image/png;base64,';
+
+  const maxWebp = `${webpPrefix}${'A'.repeat(400_000 - webpPrefix.length)}`;
+  const maxJpeg = `${jpegPrefix}${'A'.repeat(400_000 - jpegPrefix.length)}`;
+  const smallPng = `${pngPrefix}iVBORw0KGgo=`;
+  const oversizedWebp = `${webpPrefix}${'A'.repeat(400_001 - webpPrefix.length)}`;
+
+  assert.equal(maxWebp.length, 400_000);
+  assert.equal(maxJpeg.length, 400_000);
+  assert.equal(oversizedWebp.length, 400_001);
+
+  // Valid base64 WebP, JPEG, and PNG data URIs up to 400,000 chars are allowed on create
+  for (const imageUrl of [maxWebp, maxJpeg, smallPng]) {
+    assert.equal(
+      evaluateCarRule('create', 'userA', 'car1', {
+        auth: { uid: 'userA' },
+        time: now,
+        resourceData: { ...baseCar, imageUrl },
+      }),
+      'ALLOW',
+    );
+  }
+
+  // Valid base64 WebP data URI up to 400,000 chars is allowed on update
+  assert.equal(
+    evaluateCarRule(
+      'update',
+      'userA',
+      'car1',
+      {
+        auth: { uid: 'userA' },
+        time: now + 60,
+        resourceData: { ...baseCar, imageUrl: maxWebp, updatedAt: now + 60 },
+      },
+      { data: baseCar },
+    ),
+    'ALLOW',
+  );
+
+  // Oversized (> 400,000 chars) base64 data URI is denied
+  assert.equal(
+    evaluateCarRule('create', 'userA', 'car1', {
+      auth: { uid: 'userA' },
+      time: now,
+      resourceData: { ...baseCar, imageUrl: oversizedWebp },
+    }),
+    'PERMISSION_DENIED',
+  );
+
+  // Non-raster / XSS-prone data URIs (SVG, HTML) are denied
+  assert.equal(
+    evaluateCarRule('create', 'userA', 'car1', {
+      auth: { uid: 'userA' },
+      time: now,
+      resourceData: { ...baseCar, imageUrl: 'data:image/svg+xml;base64,PHN2Zy8+' },
+    }),
+    'PERMISSION_DENIED',
+  );
+  assert.equal(
+    evaluateCarRule('create', 'userA', 'car1', {
+      auth: { uid: 'userA' },
+      time: now,
+      resourceData: { ...baseCar, imageUrl: 'data:text/html;base64,PHNjcmlwdD48L3NjcmlwdD4=' },
     }),
     'PERMISSION_DENIED',
   );

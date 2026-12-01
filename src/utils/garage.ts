@@ -19,10 +19,31 @@ export const CAR_CONSTRAINTS = {
   MILEAGE_MIN: 0,
   MILEAGE_MAX: 10_000_000,
   IMAGE_URL_MAX: 2048,
+  IMAGE_DATA_URL_MAX: 400_000,
   NOTES_MAX: 2000,
   IMAGE_URL_PATTERN: /^(|https?:\/\/.+)$/,
+  IMAGE_DATA_URL_PATTERN: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,
   VALID_STATUSES: ['owned', 'wishlist', 'dream'] as const,
 } as const;
+
+export function isDataImageUrl(url: string): boolean {
+  return CAR_CONSTRAINTS.IMAGE_DATA_URL_PATTERN.test(url.trim());
+}
+
+export function isValidImageUrlValue(url: string): boolean {
+  const trimmed = url.trim();
+  if (trimmed === '') return true;
+  if (trimmed.startsWith('data:')) {
+    return (
+      trimmed.length <= CAR_CONSTRAINTS.IMAGE_DATA_URL_MAX &&
+      CAR_CONSTRAINTS.IMAGE_DATA_URL_PATTERN.test(trimmed)
+    );
+  }
+  return (
+    trimmed.length <= CAR_CONSTRAINTS.IMAGE_URL_MAX &&
+    CAR_CONSTRAINTS.IMAGE_URL_PATTERN.test(trimmed)
+  );
+}
 
 export const EMPTY_CAR_FORM: CarFormValues = {
   make: '',
@@ -102,7 +123,13 @@ export function validateCarForm(values: CarFormValues): CarValidationErrors {
 
   const imageUrl = values.imageUrl.trim();
   if (imageUrl !== '') {
-    if (imageUrl.length > CAR_CONSTRAINTS.IMAGE_URL_MAX) {
+    if (imageUrl.startsWith('data:')) {
+      if (imageUrl.length > CAR_CONSTRAINTS.IMAGE_DATA_URL_MAX) {
+        errors.imageUrl = 'Uploaded image is too large. Please choose a smaller photo.';
+      } else if (!CAR_CONSTRAINTS.IMAGE_DATA_URL_PATTERN.test(imageUrl)) {
+        errors.imageUrl = 'Uploaded image must be a valid PNG, JPG, or WEBP image.';
+      }
+    } else if (imageUrl.length > CAR_CONSTRAINTS.IMAGE_URL_MAX) {
       errors.imageUrl = `Image URL must be ${CAR_CONSTRAINTS.IMAGE_URL_MAX} characters or fewer.`;
     } else if (!CAR_CONSTRAINTS.IMAGE_URL_PATTERN.test(imageUrl)) {
       errors.imageUrl = 'Image URL must start with http:// or https://.';
@@ -133,6 +160,10 @@ export function hasValidationErrors(errors: CarValidationErrors): boolean {
 export function sanitizeCarPayload(values: CarFormValues): CarWritePayload {
   const mileageRaw = values.mileage.trim();
   const parsedMileage = mileageRaw === '' ? null : Math.round(Number(mileageRaw));
+  const trimmedImageUrl = values.imageUrl.trim();
+  const maxImageLen = trimmedImageUrl.startsWith('data:')
+    ? CAR_CONSTRAINTS.IMAGE_DATA_URL_MAX
+    : CAR_CONSTRAINTS.IMAGE_URL_MAX;
 
   return {
     make: values.make.trim().slice(0, CAR_CONSTRAINTS.MAKE_MAX),
@@ -141,7 +172,7 @@ export function sanitizeCarPayload(values: CarFormValues): CarWritePayload {
     status: values.status,
     color: values.color.trim().slice(0, CAR_CONSTRAINTS.COLOR_MAX),
     mileage: parsedMileage !== null && Number.isFinite(parsedMileage) ? parsedMileage : null,
-    imageUrl: values.imageUrl.trim().slice(0, CAR_CONSTRAINTS.IMAGE_URL_MAX),
+    imageUrl: trimmedImageUrl.slice(0, maxImageLen),
     notes: values.notes.trim().slice(0, CAR_CONSTRAINTS.NOTES_MAX),
   };
 }

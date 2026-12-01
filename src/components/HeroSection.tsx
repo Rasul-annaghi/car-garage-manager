@@ -63,26 +63,34 @@ export function HeroSection() {
 
       {/* Primary single-play 10s cinematic video */}
       {!prefersReducedMotion && !videoFailed && (
-        <video
-          ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover object-[65%_center]"
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          poster="/poster.jpg"
-          aria-hidden="true"
-          disablePictureInPicture
-          onError={() => setVideoFailed(true)}
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-full max-lg:[mask-image:none]! max-lg:[-webkit-mask-image:none]! lg:left-[10%] lg:w-[92%]"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 18%)',
+            maskImage: 'linear-gradient(to right, transparent 0%, black 18%)',
+          }}
         >
-          <source src="/hero.mp4" type="video/mp4" />
-        </video>
+          <video
+            ref={videoRef}
+            className="h-full w-full object-cover object-center"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            poster="/poster.jpg"
+            aria-hidden="true"
+            disablePictureInPicture
+            onError={() => setVideoFailed(true)}
+          >
+            <source src="/hero.mp4" type="video/mp4" />
+          </video>
+        </div>
       )}
 
-      {/* Desktop left-to-right gradient scrim (keeps Porsche unobstructed on the right) */}
+      {/* Desktop left-side readability gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#0B0B0D]/95 via-[#0B0B0D]/60 to-transparent lg:block"
+        className="pointer-events-none absolute inset-0 hidden lg:block lg:bg-gradient-to-r lg:from-[#0B0B0D]/65 lg:via-[#0B0B0D]/20 lg:to-transparent"
       />
 
       {/* Mobile bottom-to-top gradient scrim */}
@@ -98,26 +106,10 @@ export function HeroSection() {
       />
 
       {/* Hero Editorial Content */}
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] flex-col justify-end px-5 pb-20 pt-24 sm:px-8 lg:justify-center lg:pb-0 lg:pt-16">
-        <div className="w-full max-w-xl lg:max-w-[560px]">
-          {/* 0.80s: Eyebrow pill */}
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: dur(0.55), delay: d(0.8), ease: EASE_CINEMATIC }}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 backdrop-blur-md"
-          >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[#E63946]"
-            />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-200">
-              PREMIUM GARAGE MANAGEMENT
-            </span>
-          </motion.div>
-
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] flex-col justify-end px-5 pb-20 pt-24 sm:px-8 lg:mx-0 lg:max-w-none lg:justify-center lg:pb-0 lg:pl-12 lg:pr-8 lg:pt-16 xl:pl-16">
+        <div className="w-full max-w-[560px]">
           {/* 1.05s - 1.75s: Masked 3-line headline reveal */}
-          <h1 className="text-[clamp(2.85rem,6.5vw,5.25rem)] font-black leading-[0.98] tracking-[-0.03em] text-white">
+          <h1 className="text-5xl font-black leading-[0.98] tracking-[-0.03em] text-white sm:text-6xl xl:text-7xl lg:[text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
             <span className="block overflow-hidden pb-1">
               <motion.span
                 className="block"
@@ -157,7 +149,7 @@ export function HeroSection() {
             initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur(0.6), delay: d(1.95), ease: EASE_CINEMATIC }}
-            className="mt-6 max-w-md text-balance text-base leading-relaxed text-[#A1A1AA] sm:text-lg"
+            className="mt-6 max-w-md text-balance text-base leading-relaxed text-[#A1A1AA] sm:text-lg lg:[text-shadow:0_2px_14px_rgba(0,0,0,0.45)]"
           >
             Track every car you own, love, or dream about. Specs, status and photos in one
             obsidian-dark place.

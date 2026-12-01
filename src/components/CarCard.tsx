@@ -112,11 +112,11 @@ export function CarCard({ car, onDeleteRequest }: CarCardProps) {
         )}
 
         {/* Actions */}
-        <div className="mt-auto flex items-center justify-end gap-2 border-t border-[#262629] pt-4 mt-5">
+        <div className="mt-auto grid w-full grid-cols-2 gap-2.5 border-t border-[#262629] pt-4">
           <Link
             to={`/edit-car/${car.id}`}
             aria-label={`Edit ${vehicleTitle}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#262629] bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#262629] bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit</span>
@@ -125,7 +125,7 @@ export function CarCard({ car, onDeleteRequest }: CarCardProps) {
             type="button"
             onClick={() => onDeleteRequest(car)}
             aria-label={`Delete ${vehicleTitle}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#262629] bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-[#E63946]/40 hover:bg-[#E63946]/15 hover:text-[#ff7580]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#262629] bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-[#E63946]/40 hover:bg-[#E63946]/15 hover:text-[#ff7580]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Delete</span>

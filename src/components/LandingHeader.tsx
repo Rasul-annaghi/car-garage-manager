@@ -23,7 +23,7 @@ export function LandingHeader() {
       animate={{ opacity: 1, y: 0 }}
       transition={{
         duration: prefersReducedMotion ? 0 : 0.6,
-        delay: prefersReducedMotion ? 0 : 0.6,
+        delay: prefersReducedMotion ? 0 : 0.2,
         ease: EASE_CINEMATIC,
       }}
       className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-black/40 backdrop-blur-md"

@@ -12,8 +12,7 @@ export function FirebaseSetupBanner() {
           <span className="font-semibold text-white">Firebase setup required:</span>{' '}
           Add your Firebase Web SDK credentials in{' '}
           <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">.env</code>{' '}
-          (see <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">.env.example</code>) or{' '}
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">firebase-applet-config.json</code>{' '}
+          (see <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">.env.example</code>)
           to enable sign-in and Cloud Firestore persistence.
         </p>
       </div>

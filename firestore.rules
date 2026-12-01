@@ -39,8 +39,14 @@ service cloud.firestore {
     function isValidOptionalImageUrl(data) {
       return !('imageUrl' in data) || (
         data.imageUrl is string &&
-        data.imageUrl.size() <= 2048 &&
-        (data.imageUrl == '' || data.imageUrl.matches('^https?://.+$'))
+        (
+          data.imageUrl == '' ||
+          (data.imageUrl.size() <= 2048 && data.imageUrl.matches('^https?://.+$')) ||
+          (
+            data.imageUrl.size() <= 400000 &&
+            data.imageUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+          )
+        )
       );
     }
 

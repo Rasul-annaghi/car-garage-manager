@@ -1,4 +1,4 @@
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import { initializeApp, getApps, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import {
   doc,
@@ -6,19 +6,18 @@ import {
   getFirestore,
   type Firestore,
 } from 'firebase/firestore';
-import bundledConfig from '../../firebase-applet-config.json';
 
-interface FirebaseResolvedConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket?: string;
-  messagingSenderId?: string;
-  appId: string;
-  firestoreDatabaseId?: string;
-}
+const DEFAULT_FIREBASE_CONFIG: FirebaseOptions = {
+  apiKey: 'AIzaSyC-_TQsloC07WB6nWk05X6O_GwuVM9EbDk',
+  authDomain: 'car-garage-860ec.firebaseapp.com',
+  projectId: 'car-garage-860ec',
+  storageBucket: 'car-garage-860ec.firebasestorage.app',
+  messagingSenderId: '1019386803900',
+  appId: '1:1019386803900:web:f77dcaf3520daf3dfdc2b9',
+  measurementId: 'G-JT2M08E0TT',
+};
 
-function resolveFirebaseConfig(): FirebaseResolvedConfig {
+function resolveFirebaseConfig(): FirebaseOptions {
   const envApiKey = import.meta.env.VITE_FIREBASE_API_KEY?.trim();
   const envProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim();
   const envAppId = import.meta.env.VITE_FIREBASE_APP_ID?.trim();
@@ -32,19 +31,11 @@ function resolveFirebaseConfig(): FirebaseResolvedConfig {
       storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || undefined,
       messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() || undefined,
       appId: envAppId,
-      firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID?.trim() || undefined,
+      measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID?.trim() || undefined,
     };
   }
 
-  return {
-    apiKey: bundledConfig.apiKey ?? '',
-    authDomain: bundledConfig.authDomain ?? '',
-    projectId: bundledConfig.projectId ?? '',
-    storageBucket: bundledConfig.storageBucket ?? undefined,
-    messagingSenderId: bundledConfig.messagingSenderId ?? undefined,
-    appId: bundledConfig.appId ?? '',
-    firestoreDatabaseId: bundledConfig.firestoreDatabaseId ?? undefined,
-  };
+  return DEFAULT_FIREBASE_CONFIG;
 }
 
 const firebaseConfig = resolveFirebaseConfig();
@@ -53,8 +44,7 @@ export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
     firebaseConfig.authDomain &&
     firebaseConfig.projectId &&
-    firebaseConfig.appId &&
-    firebaseConfig.projectId !== 'remixed-project-id',
+    firebaseConfig.appId,
 );
 
 let app: FirebaseApp | null = null;
@@ -64,9 +54,7 @@ let dbInstance: Firestore | null = null;
 if (isFirebaseConfigured) {
   app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
   authInstance = getAuth(app);
-  dbInstance = firebaseConfig.firestoreDatabaseId
-    ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-    : getFirestore(app);
+  dbInstance = getFirestore(app);
 }
 
 export const auth = authInstance;

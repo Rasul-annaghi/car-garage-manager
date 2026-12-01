@@ -32,7 +32,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-30 border-b border-[#262629] bg-[#0B0B0D]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
         <Link
-          to="/dashboard"
+          to="/"
           className="wordmark shrink-0 whitespace-nowrap text-base text-white transition-opacity hover:opacity-90 sm:text-lg"
         >
           GARAGE

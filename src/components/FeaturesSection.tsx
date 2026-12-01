@@ -39,7 +39,7 @@ export function FeaturesSection() {
   return (
     <div
       id="features"
-      className="relative z-10 border-t border-white/[0.06] bg-[#111111] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]"
+      className="relative z-10 flex min-h-[100svh] flex-col border-t border-white/[0.06] bg-[#111111] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]"
     >
       <section aria-labelledby="features-heading" className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 sm:py-32">
         {/* Centered Header */}
@@ -123,7 +123,7 @@ export function FeaturesSection() {
       </section>
 
       {/* Simple Dark Footer */}
-      <footer className="border-t border-[#262629] bg-[#0B0B0D]">
+      <footer className="mt-auto border-t border-[#262629] bg-[#0B0B0D]">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 py-8 sm:flex-row sm:px-8">
           <Link to="/" className="wordmark text-sm text-white">
             GARAGE
