@@ -1,0 +1,6 @@
+{
+  "name": "GARAGE",
+  "description": "A luxury, editorial-grade car collection manager for automotive enthusiasts to track every vehicle they own, love, or dream about.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

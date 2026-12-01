@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCarStatus(status) {
+      return status is string && (status == 'owned' || status == 'wishlist' || status == 'dream');
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalImageUrl(data) {
+      return !('imageUrl' in data) || (
+        data.imageUrl is string &&
+        data.imageUrl.size() <= 2048 &&
+        (data.imageUrl == '' || data.imageUrl.matches('^https?://.+$'))
+      );
+    }
+
+    function isValidOptionalMileage(data) {
+      return !('mileage' in data) ||
+        data.mileage == null ||
+        ((data.mileage is int || data.mileage is float) && data.mileage >= 0 && data.mileage <= 10000000);
+    }
+
+    // Validation Blueprint synchronized with firebase-blueprint.json
+    function isValidCar(data) {
+      return data.keys().hasAll(['make', 'model', 'year', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'make',
+          'model',
+          'year',
+          'status',
+          'color',
+          'mileage',
+          'imageUrl',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.make is string &&
+        data.make.size() >= 1 &&
+        data.make.size() <= 60 &&
+        data.model is string &&
+        data.model.size() >= 1 &&
+        data.model.size() <= 80 &&
+        data.year is int &&
+        data.year >= 1886 &&
+        data.year <= 2035 &&
+        isValidCarStatus(data.status) &&
+        isValidOptionalString(data, 'color', 50) &&
+        isValidOptionalMileage(data) &&
+        isValidOptionalImageUrl(data) &&
+        isValidOptionalString(data, 'notes', 2000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Private per-user car collection: /users/{userId}/cars/{carId}
+    match /users/{userId}/cars/{carId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(carId);
+
+      // List is scoped strictly to the authenticated owner's own subcollection
+      allow list: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isSignedIn() &&
+        isValidCar(incoming()) &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(carId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidCar(incoming()) &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(carId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Update vehicle details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'make',
+            'model',
+            'year',
+            'status',
+            'color',
+            'mileage',
+            'imageUrl',
+            'notes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(carId);
+    }
+  }
+}

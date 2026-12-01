@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Car": {
+      "title": "Car",
+      "description": "A vehicle tracked inside a user's personal GARAGE collection.",
+      "type": "object",
+      "properties": {
+        "make": {
+          "type": "string",
+          "description": "Vehicle manufacturer (e.g., Porsche, BMW, Ferrari).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "model": {
+          "type": "string",
+          "description": "Vehicle model name (e.g., 911 GT3, M3 Competition).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "integer",
+          "description": "Model year between 1886 and 2035."
+        },
+        "status": {
+          "type": "string",
+          "description": "Ownership or aspiration status of the vehicle.",
+          "enum": ["owned", "wishlist", "dream"]
+        },
+        "color": {
+          "type": "string",
+          "description": "Exterior finish or paint color name.",
+          "maxLength": 50
+        },
+        "mileage": {
+          "type": "number",
+          "description": "Odometer reading in kilometers (optional, non-negative)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional external HTTPS/HTTP image URL of the vehicle.",
+          "maxLength": 2048,
+          "pattern": "^(|https?://.+)$"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal notes about specs, provenance, modifications, or dream build details.",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded when the vehicle was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp updated whenever the vehicle is modified."
+        }
+      },
+      "required": ["make", "model", "year", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cars/{carId}": {
+      "schema": {
+        "$ref": "#/entities/Car"
+      },
+      "description": "Private vehicle collection documents owned exclusively by the authenticated user identified by userId."
+    }
+  }
+}
